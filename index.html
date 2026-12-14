@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RehberAI — YKS 2026-2027 Puan & Sıralama Hesaplama, Çalışma Programı Robotu ve Dijital Rehberlik</title>
+  <meta name="description" content="2026-2027 YKS (TYT, AYT, YDT) puan ve gerçekçi sıralama hesaplama motoru, kişiselleştirilebilir YKS ve LGS çalışma programı robotları, veli takip kartı ve dijital rehberlik portalı.">
+  <meta name="keywords" content="YKS 2027 puan hesaplama, YKS sıralama hesaplama, TYT AYT YDT net hesaplama, YKS çalışma programı robotu, LGS ders programı, dijital rehberlik">
+  <meta property="og:title" content="RehberAI — Dijital Rehberlik Portalı & YKS/LGS Robotu">
+  <meta property="og:description" content="YKS 2026-2027 Puan & Sıralama Motoru, YKS/LGS Program Robotları, Veli Takip Kartı ve AI Rehber Danışman.">
+  <meta property="og:type" content="website">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Ders Kartı Renkleri */
+    .subject-mat { background: #eef2ff; color: #312e81; border-left: 4px solid #4f46e5; }
+    .subject-turkce { background: #fef2f2; color: #991b1b; border-left: 4px solid #ef4444; }
+    .subject-fen { background: #ecfdf5; color: #065f46; border-left: 4px solid #10b981; }
+    .subject-sosyal { background: #fffbeb; color: #92400e; border-left: 4px solid #f59e0b; }
+    .subject-geo { background: #faf5ff; color: #6b21a8; border-left: 4px solid #a855f7; }
+    .subject-dil { background: #fdf2f8; color: #9d174d; border-left: 4px solid #ec4899; }
+    .subject-rutin { background: #ecfeff; color: #155e75; border-left: 4px solid #06b6d4; }
+    .subject-dinlenme { background: #f8fafc; color: #64748b; border: 1px dashed #cbd5e1; }
+
+    .tab-btn {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .tab-active {
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%) !important;
+      color: #ffffff !important;
+      border-color: transparent !important;
+      font-weight: 700;
+      box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.45);
+    }
+    .tab-active span.badge-pill {
+      background: rgba(255, 255, 255, 0.2) !important;
+      color: #ffffff !important;
+    }
+
+    .role-card.active {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      box-shadow: 0 4px 14px -4px rgba(79, 70, 229, 0.25);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.45;
+    }
+
+    /* A4 Yazdırma / PDF Çıktı Modu */
+    @media print {
+      @page { margin: 10mm; }
+      body { background: #ffffff !important; color: #0f172a !important; padding: 0 !important; }
+      header, nav, footer, .no-print, #heroSection, #editModal, #profileModal, #toastBox { display: none !important; }
+      main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      section.hidden { display: none !important; }
+      .print-target {
+        display: block !important;
+        width: 100% !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      table { font-size: 10px !important; }
+      th, td { padding: 5px !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased font-sans min-h-screen flex flex-col selection:bg-indigo-600 selection:text-white">
+
+  <!-- ================= TOP HEADER / NAVBAR ================= -->
+  <header class="bg-white/85 backdrop-blur-lg border-b border-slate-200/80 sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <a href="#top" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-violet-500 flex items-center justify-center text-white font-black text-lg shadow-md shadow-indigo-500/25">
+          R
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-lg tracking-tight text-slate-900" id="headerBrandTitle">Rehber<span class="text-indigo-600">AI</span></span>
+            <span class="hidden sm:inline-block text-[10px] font-bold text-indigo-700 px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200/70">2026–2027</span>
+          </div>
+          <span class="hidden md:block text-[11px] font-medium text-slate-400" id="headerBrandSubtitle">Dijital Rehberlik & Sınav Portalı</span>
+        </div>
+      </a>
+
+      <!-- Quick Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button onclick="switchMainTab('calc_module')" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/70 transition-all">
+          📊 Puan Hesapla
+        </button>
+        <button onclick="switchMainTab('yks_robot')" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/70 transition-all">
+          ⚡ YKS Programı
+        </button>
+        <button onclick="switchMainTab('lgs_robot')" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/70 transition-all">
+          🎒 LGS Programı
+        </button>
+        <button onclick="openProfileModal()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5" title="Kurum ve Danışman Bilgilerini Özelleştir">
+          <span>⚙️</span>
+          <span class="hidden sm:inline">Kurum / Profil</span>
+        </button>
+        <button onclick="printCurrentSchedule()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm shadow-indigo-600/25 flex items-center gap-1.5">
+          <span>🖨️</span>
+          <span class="hidden sm:inline">A4 PDF Yazdır</span>
+          <span class="sm:hidden">PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= HERO SECTION ================= -->
+  <section id="heroSection" class="relative overflow-hidden bg-gradient-to-b from-indigo-50/80 via-white to-slate-50 py-8 sm:py-12 border-b border-slate-200/80 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 text-center space-y-4">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-700 border border-indigo-200/80 shadow-sm">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        2026–2027 ÖSYM YKS (TYT • AYT • YDT) & MEB LGS Uyumlu
+      </div>
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 max-w-3xl mx-auto leading-[1.15]">
+        Öğrenci, Veli ve Öğretmenler İçin <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-violet-600">Akıllı Rehberlik</span>
+      </h1>
+      <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+        Tüm AYT (Sayısal, EA, Sosyal-2, YDT) testleriyle gerçekçi YKS puan & sıralama motoru, özelleştirilebilir YKS/LGS çalışma robotları ve veli takip kartı.
+      </p>
+
+      <!-- Main Navigation Tabs (Mobile-friendly scrollable pill bar) -->
+      <div class="pt-3 flex items-center justify-start sm:justify-center gap-2 overflow-x-auto no-scrollbar pb-1 max-w-5xl mx-auto">
+        <button onclick="switchMainTab('calc_module')" id="btn-tab-calc" class="tab-btn tab-active shrink-0 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 border border-transparent">
+          <span>📊 YKS Puan & Sıralama</span>
+        </button>
+
+        <button onclick="switchMainTab('yks_robot')" id="btn-tab-yks" class="tab-btn shrink-0 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2">
+          <span>⚡ YKS Programı</span>
+          <span class="badge-pill text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-600 font-bold">TYT-AYT</span>
+        </button>
+
+        <button onclick="switchMainTab('lgs_robot')" id="btn-tab-lgs" class="tab-btn shrink-0 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2">
+          <span>🎒 LGS Programı</span>
+          <span class="badge-pill text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-600 font-bold">5-8. Sınıf</span>
+        </button>
+
+        <button onclick="switchMainTab('ai_counselor')" id="btn-tab-counselor" class="tab-btn shrink-0 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2">
+          <span>🧠 AI Rehber Danışman</span>
+        </button>
+
+        <button onclick="switchMainTab('parent_tracking')" id="btn-tab-tracking" class="tab-btn shrink-0 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2">
+          <span>👨‍👩‍👧‍👦 Veli Takip</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MAIN CONTENT CONTAINER ================= -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 w-full space-y-6">
+
+    <!-- ======================================================== -->
+    <!-- TAB 1: YKS PUAN & SIRALAMA HESAPLAMA                     -->
+    <!-- ======================================================== -->
+    <section id="tab-calc-module" class="space-y-5">
+
+      <!-- Preset Net Buttons -->
+      <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">🎯 Hedef Net Şablonları:</span>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button onclick="loadCalcPreset('tip')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold transition-all">
+            🩺 Tıp (SAY)
+          </button>
+          <button onclick="loadCalcPreset('muhendislik')" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold transition-all">
+            💻 Mühendislik (SAY)
+          </button>
+          <button onclick="loadCalcPreset('hukuk')" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold transition-all">
+            ⚖️ Hukuk (EA)
+          </button>
+          <button onclick="loadCalcPreset('psikoloji')" class="px-3 py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 font-bold transition-all">
+            🧠 Psikoloji / PDR (EA)
+          </button>
+          <button onclick="loadCalcPreset('sozel')" class="px-3 py-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 font-bold transition-all">
+            📚 Özel Eğitim / Medya (SÖZ)
+          </button>
+          <button onclick="loadCalcPreset('dil')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold transition-all">
+            🌍 İng. Öğrt. / Çeviribilim (DİL)
+          </button>
+          <button onclick="clearCalcInputs()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 font-bold transition-all">
+            🧹 Sıfırla
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Input Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left 8 Columns: Test Net Inputs -->
+        <div class="lg:col-span-8 space-y-5">
+
+          <!-- TYT Tests Card -->
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3">
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-blue-600"></span>
+                TYT Testleri <span class="text-xs font-medium text-slate-400">(120 Soru • 165 Dk)</span>
+              </h2>
+              <span class="text-xs font-extrabold text-blue-700 bg-blue-50 px-3 py-1 rounded-full border border-blue-100" id="tytTotalNetDisplay">
+                Toplam TYT Neti: 0.00 / 120
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+              <div class="p-3.5 rounded-xl bg-slate-50/90 border border-slate-200/80 space-y-2">
+                <div class="flex justify-between font-bold text-slate-800">
+                  <span>Türkçe (40)</span>
+                  <span id="net_tyt_turkce" class="text-blue-600 font-black">0.00 Net</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <input type="number" min="0" max="40" placeholder="Doğru" id="d_tyt_turkce" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                  <input type="number" min="0" max="40" placeholder="Yanlış" id="y_tyt_turkce" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-50/90 border border-slate-200/80 space-y-2">
+                <div class="flex justify-between font-bold text-slate-800">
+                  <span>Sosyal (20)</span>
+                  <span id="net_tyt_sosyal" class="text-blue-600 font-black">0.00 Net</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <input type="number" min="0" max="20" placeholder="Doğru" id="d_tyt_sosyal" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                  <input type="number" min="0" max="20" placeholder="Yanlış" id="y_tyt_sosyal" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-50/90 border border-slate-200/80 space-y-2">
+                <div class="flex justify-between font-bold text-slate-800">
+                  <span>Matematik (40)</span>
+                  <span id="net_tyt_mat" class="text-blue-600 font-black">0.00 Net</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <input type="number" min="0" max="40" placeholder="Doğru" id="d_tyt_mat" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                  <input type="number" min="0" max="40" placeholder="Yanlış" id="y_tyt_mat" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-50/90 border border-slate-200/80 space-y-2">
+                <div class="flex justify-between font-bold text-slate-800">
+                  <span>Fen (20)</span>
+                  <span id="net_tyt_fen" class="text-blue-600 font-black">0.00 Net</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <input type="number" min="0" max="20" placeholder="Doğru" id="d_tyt_fen" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                  <input type="number" min="0" max="20" placeholder="Yanlış" id="y_tyt_fen" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AYT Sayısal & EA Card -->
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3">
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-purple-600"></span>
+                AYT Testleri <span class="text-xs font-medium text-slate-400">(Matematik • Fen • TDE-Sosyal-1 • Sosyal-2 • YDT)</span>
+              </h2>
+              <span class="text-xs font-extrabold text-purple-700 bg-purple-50 px-3 py-1 rounded-full border border-purple-100" id="aytTotalNetDisplay">
+                En Yüksek AYT: 0.00 / 80
+              </span>
+            </div>
+
+            <!-- Matematik & Fen -->
+            <div class="space-y-2">
+              <div class="text-[11px] font-extrabold text-emerald-700 uppercase tracking-wider">Sayısal & Ortak Matematik</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+                <div class="p-3.5 rounded-xl bg-slate-50/90 border border-slate-200/80 space-y-2">
+                  <div class="flex justify-between font-bold text-slate-800">
+                    <span>AYT Mat (40)</span>
+                    <span id="net_ayt_mat" class="text-purple-600 font-black">0.00 Net</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <input type="number" min="0" max="40" placeholder="Doğru" id="d_ayt_mat" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <input type="number" min="0" max="40" placeholder="Yanlış" id="y_ayt_mat" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-slate-50/90 border border-slate-200/80 space-y-2">
+                  <div class="flex justify-between font-bold text-slate-800">
+                    <span>Fizik (14)</span>
+                    <span id="net_ayt_fizik" class="text-purple-600 font-black">0.00 Net</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <input type="number" min="0" max="14" placeholder="Doğru" id="d_ayt_fizik" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <input type="number" min="0" max="14" placeholder="Yanlış" id="y_ayt_fizik" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-slate-50/90 border border-slate-200/80 space-y-2">
+                  <div class="flex justify-between font-bold text-slate-800">
+                    <span>Kimya (13)</span>
+                    <span id="net_ayt_kimya" class="text-purple-600 font-black">0.00 Net</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <input type="number" min="0" max="13" placeholder="Doğru" id="d_ayt_kimya" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <input type="number" min="0" max="13" placeholder="Yanlış" id="y_ayt_kimya" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-slate-50/90 border border-slate-200/80 space-y-2">
+                  <div class="flex justify-between font-bold text-slate-800">
+                    <span>Biyoloji (13)</span>
+                    <span id="net_ayt_biyoloji" class="text-purple-600 font-black">0.00 Net</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <input type="number" min="0" max="13" placeholder="Doğru" id="d_ayt_biyoloji" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <input type="number" min="0" max="13" placeholder="Yanlış" id="y_ayt_biyoloji" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TDE-Sosyal-1 & YDT -->
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+              <div class="text-[11px] font-extrabold text-amber-700 uppercase tracking-wider">TDE – Sosyal Bilimler-1 & YDT (Yabancı Dil)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+                <div class="p-3.5 rounded-xl bg-slate-50/90 border border-slate-200/80 space-y-2">
+                  <div class="flex justify-between font-bold text-slate-800">
+                    <span>Edebiyat (24)</span>
+                    <span id="net_ayt_edebiyat" class="text-purple-600 font-black">0.00 Net</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <input type="number" min="0" max="24" placeholder="Doğru" id="d_ayt_edebiyat" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <input type="number" min="0" max="24" placeholder="Yanlış" id="y_ayt_edebiyat" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-slate-50/90 border border-slate-200/80 space-y-2">
+                  <div class="flex justify-between font-bold text-slate-800">
+                    <span>Tarih-1 (10)</span>
+                    <span id="net_ayt_tarih1" class="text-purple-600 font-black">0.00 Net</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <input type="number" min="0" max="10" placeholder="Doğru" id="d_ayt_tarih1" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <input type="number" min="0" max="10" placeholder="Yanlış" id="y_ayt_tarih1" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-slate-50/90 border border-slate-200/80 space-y-2">
+                  <div class="flex justify-between font-bold text-slate-800">
+                    <span>Coğrafya-1 (6)</span>
+                    <span id="net_ayt_cog1" class="text-purple-600 font-black">0.00 Net</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <input type="number" min="0" max="6" placeholder="Doğru" id="d_ayt_cog1" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <input type="number" min="0" max="6" placeholder="Yanlış" id="y_ayt_cog1" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200/80 space-y-2">
+                  <div class="flex justify-between font-bold text-slate-800">
+                    <span>YDT Dil (80)</span>
+                    <span id="net_ydt_dil" class="text-rose-600 font-black">0.00 Net</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <input type="number" min="0" max="80" placeholder="Doğru" id="d_ydt_dil" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-rose-500 outline-none">
+                    <input type="number" min="0" max="80" placeholder="Yanlış" id="y_ydt_dil" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-rose-500 outline-none">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sosyal Bilimler-2 (Sözel) -->
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+              <div class="text-[11px] font-extrabold text-purple-700 uppercase tracking-wider">Sosyal Bilimler-2 (Sözel Puanı İçin • 40 Soru)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+                <div class="p-3.5 rounded-xl bg-purple-50/40 border border-purple-200/70 space-y-2">
+                  <div class="flex justify-between font-bold text-slate-800">
+                    <span>Tarih-2 (11)</span>
+                    <span id="net_ayt_tarih2" class="text-purple-600 font-black">0.00 Net</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <input type="number" min="0" max="11" placeholder="Doğru" id="d_ayt_tarih2" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-purple-500 outline-none">
+                    <input type="number" min="0" max="11" placeholder="Yanlış" id="y_ayt_tarih2" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-purple-500 outline-none">
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-purple-50/40 border border-purple-200/70 space-y-2">
+                  <div class="flex justify-between font-bold text-slate-800">
+                    <span>Coğrafya-2 (11)</span>
+                    <span id="net_ayt_cog2" class="text-purple-600 font-black">0.00 Net</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <input type="number" min="0" max="11" placeholder="Doğru" id="d_ayt_cog2" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-purple-500 outline-none">
+                    <input type="number" min="0" max="11" placeholder="Yanlış" id="y_ayt_cog2" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-purple-500 outline-none">
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-purple-50/40 border border-purple-200/70 space-y-2">
+                  <div class="flex justify-between font-bold text-slate-800">
+                    <span>Felsefe Gr. (12)</span>
+                    <span id="net_ayt_felsefe" class="text-purple-600 font-black">0.00 Net</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <input type="number" min="0" max="12" placeholder="Doğru" id="d_ayt_felsefe" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-purple-500 outline-none">
+                    <input type="number" min="0" max="12" placeholder="Yanlış" id="y_ayt_felsefe" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-purple-500 outline-none">
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-purple-50/40 border border-purple-200/70 space-y-2">
+                  <div class="flex justify-between font-bold text-slate-800">
+                    <span>DKAB (6)</span>
+                    <span id="net_ayt_dkab" class="text-purple-600 font-black">0.00 Net</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <input type="number" min="0" max="6" placeholder="Doğru" id="d_ayt_dkab" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-purple-500 outline-none">
+                    <input type="number" min="0" max="6" placeholder="Yanlış" id="y_ayt_dkab" oninput="calculateNetAndScores()" class="p-2 rounded-lg bg-white border border-slate-200 text-center font-bold text-slate-800 focus:ring-2 focus:ring-purple-500 outline-none">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- OBP & Kırık OBP Card -->
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs">
+            <div class="space-y-1">
+              <label for="diplomaGrade" class="font-bold text-sm text-slate-900 block">Okul Başarı Puanı (OBP)</label>
+              <p class="text-slate-500">Diploma Notu (50–100) × 5 = OBP • Yerleştirme katkısı: <strong id="obpAddDisplay" class="text-indigo-600">+51.00</strong> puan</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-700">Diploma:</span>
+                <input type="number" id="diplomaGrade" value="85" min="50" max="100" step="0.1" oninput="calculateNetAndScores()" class="w-20 p-2 rounded-lg bg-slate-50 border border-slate-200 text-center font-extrabold text-indigo-600 focus:ring-2 focus:ring-indigo-500 outline-none">
+                <span class="text-slate-500 font-semibold">(OBP: <strong id="obpDisplay">425.0</strong>)</span>
+              </div>
+              <label class="flex items-center gap-1.5 cursor-pointer px-3 py-2 rounded-xl bg-rose-50/70 border border-rose-200/80">
+                <input type="checkbox" id="brokenObpCb" onchange="calculateNetAndScores()" class="rounded text-rose-600 focus:ring-rose-500">
+                <span class="font-bold text-rose-700">Kırık OBP (0.06)</span>
+              </label>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right 4 Columns: Puan & Sıralama Sonuç Paneli -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4 lg:sticky lg:top-20 print-target">
+            <div class="border-b border-slate-100 pb-3 flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-extrabold text-indigo-600 uppercase tracking-wider block">YKS 2026–2027 Projeksiyonu</span>
+                <h3 class="text-lg font-black text-slate-900">Puan & Tahmini Sıralama</h3>
+              </div>
+              <button onclick="copyScoreSummary()" class="no-print text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 transition-all" title="Sonuçları Kopyala">
+                📋 Kopyala
+              </button>
+            </div>
+
+            <!-- Sonuç Kartları -->
+            <div class="space-y-2.5">
+              <!-- TYT -->
+              <div class="p-3.5 rounded-xl bg-blue-50/80 border border-blue-200/70 space-y-1">
+                <div class="flex justify-between items-center">
+                  <span class="font-extrabold text-xs text-blue-800">Y-TYT PUANI</span>
+                  <span class="text-[11px] text-slate-500">Ham: <strong id="res_tyt_ham" class="text-slate-700">100.000</strong></span>
+                </div>
+                <div class="flex justify-between items-baseline gap-2">
+                  <div class="text-xl font-black text-slate-900" id="res_tyt_yer">100.000</div>
+                  <div class="text-xs font-extrabold text-blue-700 text-right" id="res_tyt_rank">—</div>
+                </div>
+              </div>
+
+              <!-- SAY -->
+              <div class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200/70 space-y-1">
+                <div class="flex justify-between items-center">
+                  <span class="font-extrabold text-xs text-emerald-800">Y-SAYISAL (SAY)</span>
+                  <span class="text-[11px] text-slate-500">Ham: <strong id="res_say_ham" class="text-slate-700">100.000</strong></span>
+                </div>
+                <div class="flex justify-between items-baseline gap-2">
+                  <div class="text-xl font-black text-slate-900" id="res_say_yer">100.000</div>
+                  <div class="text-xs font-extrabold text-emerald-700 text-right" id="res_say_rank">—</div>
+                </div>
+              </div>
+
+              <!-- EA -->
+              <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200/70 space-y-1">
+                <div class="flex justify-between items-center">
+                  <span class="font-extrabold text-xs text-amber-800">Y-EŞİT AĞIRLIK (EA)</span>
+                  <span class="text-[11px] text-slate-500">Ham: <strong id="res_ea_ham" class="text-slate-700">100.000</strong></span>
+                </div>
+                <div class="flex justify-between items-baseline gap-2">
+                  <div class="text-xl font-black text-slate-900" id="res_ea_yer">100.000</div>
+                  <div class="text-xs font-extrabold text-amber-700 text-right" id="res_ea_rank">—</div>
+                </div>
+              </div>
+
+              <!-- SÖZ -->
+              <div class="p-3.5 rounded-xl bg-purple-50/80 border border-purple-200/70 space-y-1">
+                <div class="flex justify-between items-center">
+                  <span class="font-extrabold text-xs text-purple-800">Y-SÖZEL (SÖZ)</span>
+                  <span class="text-[11px] text-slate-500">Ham: <strong id="res_soz_ham" class="text-slate-700">100.000</strong></span>
+                </div>
+                <div class="flex justify-between items-baseline gap-2">
+                  <div class="text-xl font-black text-slate-900" id="res_soz_yer">100.000</div>
+                  <div class="text-xs font-extrabold text-purple-700 text-right" id="res_soz_rank">—</div>
+                </div>
+              </div>
+
+              <!-- DİL -->
+              <div class="p-3.5 rounded-xl bg-rose-50/80 border border-rose-200/70 space-y-1">
+                <div class="flex justify-between items-center">
+                  <span class="font-extrabold text-xs text-rose-800">Y-DİL (YDT)</span>
+                  <span class="text-[11px] text-slate-500">Ham: <strong id="res_dil_ham" class="text-slate-700">100.000</strong></span>
+                </div>
+                <div class="flex justify-between items-baseline gap-2">
+                  <div class="text-xl font-black text-slate-900" id="res_dil_yer">100.000</div>
+                  <div class="text-xs font-extrabold text-rose-700 text-right" id="res_dil_rank">—</div>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              * ÖSYM 2025–2026 standart sapma ve katsayı ortalamalarına göre hesaplanan tahmini yerleştirme puanı ve sıralama bandıdır. Puan hesaplanması için TYT'de en az 0.5 ham net gerekir.
+            </p>
+
+            <!-- Inter-Module Action Buttons -->
+            <div class="pt-2 border-t border-slate-100 space-y-2 no-print">
+              <button onclick="sendCalculatedScoresToAI()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-1.5">
+                <span>🤖 AI Koç ile Netlerini Yorumla</span>
+              </button>
+              <button onclick="syncCalculatedToSchedule()" class="w-full py-2.5 bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 text-slate-700 hover:text-indigo-700 rounded-xl text-xs font-bold transition-all">
+                ⚡ Bu Netlere Göre Program Robotunu Doldur
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: YKS ÇALIŞMA PROGRAMI ROBOTU         -->
+    <!-- ========================================== -->
+    <section id="tab-yks-robot" class="hidden space-y-5">
+
+      <!-- Sync Notice Banner (shown when synced from calculator) -->
+      <div id="syncNoticeBanner" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl p-4 text-xs text-indigo-900 flex items-center justify-between gap-3 no-print">
+        <div class="flex items-center gap-2.5">
+          <span class="text-lg">🎯</span>
+          <div id="syncNoticeText" class="font-semibold"></div>
+        </div>
+        <button onclick="document.getElementById('syncNoticeBanner').classList.add('hidden')" class="text-indigo-500 hover:text-indigo-800 font-bold px-2">✕</button>
+      </div>
+
+      <!-- Control Panel -->
+      <div class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4 no-print">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            ⚙️ YKS Program Ayarları & Dağılım Sihirbazı
+          </h2>
+          <span class="text-xs text-slate-500">Ayarları değiştirdikçe haftalık tablo otomatik güncellenir</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Alan / Bölüm</label>
+            <select id="yksField" onchange="generateYKSSchedule()" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-semibold focus:ring-2 focus:ring-indigo-500 outline-none">
+              <option value="sayisal" selected>Sayısal (TYT + AYT Mat-Fen)</option>
+              <option value="esit_agirlik">Eşit Ağırlık (TYT + AYT Mat-Edebiyat)</option>
+              <option value="sozel">Sözel (TYT + AYT Edebiyat-Sosyal 1&2)</option>
+              <option value="ydt">YDT (Yabancı Dil + TYT)</option>
+              <option value="tyt_only">Yalnızca TYT Odaklı</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Günlük Etüt / Blok Sayısı</label>
+            <select id="yksBlocks" onchange="generateYKSSchedule()" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-semibold focus:ring-2 focus:ring-indigo-500 outline-none">
+              <option value="3">3 Etüt (Hafif / Okul Sonrası)</option>
+              <option value="4" selected>4 Etüt (Dengeli / Standart)</option>
+              <option value="5">5 Etüt (Yoğun Sınav Modu)</option>
+              <option value="6">6 Etüt (Mezun / Tam Gün)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Haftalık Dinlenme Günü</label>
+            <select id="yksRestDay" onchange="generateYKSSchedule()" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-semibold focus:ring-2 focus:ring-indigo-500 outline-none">
+              <option value="6" selected>Pazar Günü</option>
+              <option value="5">Cumartesi Günü</option>
+              <option value="4">Cuma Günü</option>
+              <option value="-1">Dinlenme Günü Olmasın</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Etüt Başına Soru Hedefi</label>
+            <select id="yksQuestionPerBlock" onchange="generateYKSSchedule()" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-semibold focus:ring-2 focus:ring-indigo-500 outline-none">
+              <option value="25">25 Soru (Konu Öğrenme Evresi)</option>
+              <option value="35" selected>35 Soru (Pekiştirme Evresi)</option>
+              <option value="50">50 Soru (Seri Test & Hızlanma)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Rutinler -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs border-t border-slate-100">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="yksParagrafCb" checked onchange="generateYKSSchedule()" class="rounded text-indigo-600 focus:ring-indigo-500">
+            <span class="font-bold text-slate-700">Her Sabah 20 Paragraf Rutini</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="yksProblemCb" checked onchange="generateYKSSchedule()" class="rounded text-indigo-600 focus:ring-indigo-500">
+            <span class="font-bold text-slate-700">Her Gün 15 Problem Rutini</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="yksDenemeCb" checked onchange="generateYKSSchedule()" class="rounded text-indigo-600 focus:ring-indigo-500">
+            <span class="font-bold text-slate-700">Cumartesi Gerçek Saatli Deneme</span>
+          </label>
+        </div>
+
+        <!-- Kişisel Yazdırma Bilgileri -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-2">
+          <input type="text" id="studentNameInput" placeholder="Öğrenci Adı Soyadı (Yazdırma için)" oninput="updateBranding()" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-medium focus:ring-2 focus:ring-indigo-500 outline-none">
+          <input type="text" id="targetDepartmentInput" placeholder="Hedef Bölüm & Üniversite" oninput="updateBranding()" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-medium focus:ring-2 focus:ring-indigo-500 outline-none">
+          <input type="text" id="counselorNameInput" placeholder="Rehber Öğretmen / Kurum Adı" oninput="updateBranding()" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-medium focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+      </div>
+
+      <!-- Live Score Badges -->
+      <div class="flex flex-wrap gap-3 items-center justify-between bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm no-print">
+        <div class="flex flex-wrap gap-2.5 text-xs font-bold">
+          <div class="px-3.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center gap-1.5">
+            <span>🎯 HAFTALIK TOPLAM SORU:</span>
+            <span id="yksTotalQuestions" class="text-sm font-black">0</span>
+          </div>
+          <div class="px-3.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
+            <span>⏱️ TOPLAM ETÜT:</span>
+            <span id="yksTotalBlocks" class="text-sm font-black">0 Blok</span>
+          </div>
+          <div class="px-3.5 py-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1.5">
+            <span>📚 FARKLI DERS:</span>
+            <span id="yksUniqueSubjects" class="text-sm font-black">0 Ders</span>
+          </div>
+        </div>
+        <div class="text-xs text-slate-500 font-medium">
+          💡 Herhangi bir karta tıklayarak ders adını ve soru hedefini düzenleyebilirsiniz.
+        </div>
+      </div>
+
+      <!-- Printable & Live Schedule Area -->
+      <div id="printableScheduleArea" class="print-target bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="border-b border-slate-200 pb-3 flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h3 class="text-lg font-black text-slate-900" id="printDocTitle">HAFTALIK YKS ÇALIŞMA PROGRAMI</h3>
+            <p class="text-xs text-slate-500" id="printDocSubtitle">Öğrenci: Belirtilmedi • Hedef: YKS 2027</p>
+          </div>
+          <div class="text-right text-xs text-slate-500">
+            <div class="font-extrabold text-indigo-600" id="printCounselorTag">RehberAI • Dijital Rehberlik Servisi</div>
+            <div id="printDateTag">2026–2027 Eğitim Öğretim Yılı</div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[760px] text-xs border-collapse text-left" id="yksScheduleTable">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50">
+                <th class="p-3 font-bold text-slate-500 w-20 text-center">ETÜT</th>
+                <th class="p-3 font-bold text-slate-800">PAZARTESİ</th>
+                <th class="p-3 font-bold text-slate-800">SALI</th>
+                <th class="p-3 font-bold text-slate-800">ÇARŞAMBA</th>
+                <th class="p-3 font-bold text-slate-800">PERŞEMBE</th>
+                <th class="p-3 font-bold text-slate-800">CUMA</th>
+                <th class="p-3 font-bold text-indigo-600">CUMARTESİ</th>
+                <th class="p-3 font-bold text-rose-600">PAZAR</th>
+              </tr>
+            </thead>
+            <tbody id="yksTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+
+        <!-- Rutin & Değerlendirme Şeridi -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 text-xs border-t border-slate-200">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="font-bold block text-indigo-600 mb-1">📖 Günlük Rutin Hedefleri</span>
+            <p class="text-slate-600" id="routineFootText">• Sabah: 20 Paragraf + 15 Problem</p>
+            <p class="text-slate-600">• Akşam: 25 dk Kitap Okuma + Hata Defteri Tekrarı</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="font-bold block text-emerald-600 mb-1">⭐ Haftalık Veli & Öğrenci Hedefi</span>
+            <div class="flex items-center gap-1 text-amber-500 text-sm mt-1">
+              ★★★★★ <span class="text-xs text-slate-500 ml-2">(Hafta sonu değerlendirme)</span>
+            </div>
+            <p class="text-slate-600 mt-1">Haftalık Soru Gerçekleşme: _____ / <strong id="targetQFoot">0</strong></p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+            <span class="font-bold block text-slate-800">✍️ Veli & Danışman İmzası</span>
+            <div class="flex justify-between text-[11px] text-slate-500 pt-2 border-t border-slate-200 mt-2">
+              <span>Veli İmzası: .................</span>
+              <span>Danışman: .................</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: LGS & ORTAOKUL ÇALIŞMA PLANI ROBOTU -->
+    <!-- ========================================== -->
+    <section id="tab-lgs-robot" class="hidden space-y-5">
+      <div class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4 no-print">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            🎒 LGS & Ortaokul Ders Programı Robotu
+          </h2>
+          <span class="text-xs text-slate-500">MEB 2026–2027 8. Sınıf LGS ve 5, 6, 7. Sınıf müfredatına tam uyumlu</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Sınıf Düzeyi</label>
+            <select id="lgsGrade" onchange="generateLGSSchedule()" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-semibold focus:ring-2 focus:ring-indigo-500 outline-none">
+              <option value="8" selected>8. Sınıf (LGS Hazırlık Grubu)</option>
+              <option value="7">7. Sınıf (Temel Pekiştirme)</option>
+              <option value="6">6. Sınıf</option>
+              <option value="5">5. Sınıf</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Günlük Akşam Etüt Saati</label>
+            <select id="lgsBlocks" onchange="generateLGSSchedule()" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-semibold focus:ring-2 focus:ring-indigo-500 outline-none">
+              <option value="2">2 Etüt (17:30 – 19:10)</option>
+              <option value="3" selected>3 Etüt (18:00 – 20:30 Standart)</option>
+              <option value="4">4 Etüt (Yoğun LGS Soru Kampı)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Haftalık Toplam Hedef Soru</label>
+            <select id="lgsQuestionTarget" onchange="generateLGSSchedule()" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-semibold focus:ring-2 focus:ring-indigo-500 outline-none">
+              <option value="300">300 Soru / Hafta (Başlangıç)</option>
+              <option value="500" selected>500 Soru / Hafta (İdeal LGS)</option>
+              <option value="800">800 Soru / Hafta (İleri Düzey)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- LGS Printable Table Area -->
+      <div class="print-target bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="border-b border-slate-200 pb-3 flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h3 class="text-lg font-black text-slate-900" id="lgsPrintTitle">8. SINIF LGS HAFTALIK DERS ÇALIŞMA PROGRAMI</h3>
+            <p class="text-xs text-slate-500" id="lgsPrintSubtitle">Okul Sonrası Etüt, Yeni Nesil Soru Çözümü & Günlük 25 Sayfa Kitap Okuma Çizelgesi</p>
+          </div>
+          <button onclick="printCurrentSchedule()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold no-print shadow-sm">
+            🖨️ Yazdır
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[760px] text-xs border-collapse text-left" id="lgsScheduleTable">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50">
+                <th class="p-3 font-bold text-slate-500 w-24 text-center">SAAT / ETÜT</th>
+                <th class="p-3 font-bold text-slate-800">PAZARTESİ</th>
+                <th class="p-3 font-bold text-slate-800">SALI</th>
+                <th class="p-3 font-bold text-slate-800">ÇARŞAMBA</th>
+                <th class="p-3 font-bold text-slate-800">PERŞEMBE</th>
+                <th class="p-3 font-bold text-slate-800">CUMA</th>
+                <th class="p-3 font-bold text-indigo-600">CUMARTESİ</th>
+                <th class="p-3 font-bold text-rose-600">PAZAR</th>
+              </tr>
+            </thead>
+            <tbody id="lgsTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 4: AI REHBER DANIŞMAN PORTALI          -->
+    <!-- ========================================== -->
+    <section id="tab-counselor" class="hidden space-y-5">
+      <!-- Role Selection -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button onclick="selectRole('ogrenci')" id="role-btn-ogrenci" class="role-card active p-4 rounded-xl border-2 border-slate-200 bg-white text-left transition-all">
+          <div class="text-2xl mb-1">🎓</div>
+          <div class="font-bold text-sm text-slate-900">Öğrenci Modu</div>
+          <div class="text-xs text-slate-500">Sınav kaygısı, net artırma, Pomodoro, motivasyon</div>
+        </button>
+
+        <button onclick="selectRole('veli')" id="role-btn-veli" class="role-card p-4 rounded-xl border-2 border-slate-200 bg-white text-left transition-all">
+          <div class="text-2xl mb-1">👨‍👩‍👧‍👦</div>
+          <div class="font-bold text-sm text-slate-900">Veli Modu</div>
+          <div class="text-xs text-slate-500">Ergen iletişimi, ekran bağımlılığı, sınav dönemi tutumları</div>
+        </button>
+
+        <button onclick="selectRole('ogretmen')" id="role-btn-ogretmen" class="role-card p-4 rounded-xl border-2 border-slate-200 bg-white text-left transition-all">
+          <div class="text-2xl mb-1">👩‍🏫</div>
+          <div class="font-bold text-sm text-slate-900">Öğretmen Modu</div>
+          <div class="text-xs text-slate-500">Sınıf yönetimi, BEP uyarlamaları, veli görüşmeleri</div>
+        </button>
+      </div>
+
+      <!-- Quick Prompt Chips -->
+      <div id="quickPromptChips" class="flex flex-wrap gap-2 text-xs"></div>
+
+      <!-- Chat Interface -->
+      <div class="bg-white border border-slate-200/90 rounded-2xl shadow-sm flex flex-col h-[500px] overflow-hidden">
+        <div id="chatMessages" class="flex-1 p-5 sm:p-6 overflow-y-auto space-y-4">
+          <div class="flex gap-3 items-start">
+            <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-sm font-bold shrink-0">AI</div>
+            <div class="space-y-1 max-w-[85%]">
+              <div class="text-xs font-bold text-indigo-600" id="welcomeRoleTag">Öğrenci Rehberlik Danışmanı</div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm leading-relaxed text-slate-800" id="welcomeMessageText">
+                Merhaba! Ben senin Dijital Rehber Öğretmenin. Netlerini hesapladıysan zayıf olduğun dersleri analiz edebilir, sınav kaygısı, Pomodoro veya LGS/YKS stratejileri hakkında konuşabiliriz.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3.5 bg-white border-t border-slate-200 flex gap-2">
+          <input
+            type="text"
+            id="userInput"
+            placeholder="Sorunuzu yazın... (Örn: TYT Mat netim artmıyor, sınav kaygısıyla nasıl başa çıkarım?)"
+            class="flex-1 px-4 py-2.5 text-sm rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            onkeydown="if(event.key === 'Enter') sendMessage();"
+          />
+          <button onclick="sendMessage()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition-all shadow-sm shrink-0">
+            Gönder
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 5: VELİ TAKİP & HAFTALIK İMZA ÇİZELGESİ -->
+    <!-- ========================================== -->
+    <section id="tab-parent-tracking" class="hidden space-y-5">
+      <div class="print-target bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="border-b border-slate-200 pb-3 flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h2 class="text-lg font-black text-slate-900">👨‍👩‍👧‍👦 Veliler İçin Haftalık Başarı & Soru Takip Kartı</h2>
+            <p class="text-xs text-slate-500">Günlük çözülen soru sayısını girin ve yıldızlara tıklayarak günü değerlendirin (veriler tarayıcınızda otomatik kaydedilir).</p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <button onclick="resetParentTracking()" class="px-3 py-1.5 bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 rounded-xl text-xs font-bold transition-all">
+              🧹 Sıfırla
+            </button>
+            <button onclick="printCurrentSchedule()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all">
+              🖨️ Takip Kartını Yazdır
+            </button>
+          </div>
+        </div>
+
+        <!-- Haftalık Özet İlerleme Çubuğu -->
+        <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200/80 space-y-2">
+          <div class="flex flex-wrap justify-between items-center gap-2 text-xs font-bold">
+            <span class="text-indigo-900">📊 Haftalık Gerçekleşme Özeti</span>
+            <span class="text-indigo-700"><strong id="parentTotalSolved">0</strong> / <strong id="parentTotalGoal">800</strong> Soru (<span id="parentProgressPct">0%</span>)</span>
+          </div>
+          <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-indigo-200/70">
+            <div id="parentProgressBar" class="h-full bg-gradient-to-r from-indigo-600 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 7 Günlük Kartlar (JS ile render edilir) -->
+        <div id="parentTrackingGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2.5 text-center text-xs"></div>
+
+        <!-- İmza & Tavsiye -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="md:col-span-2 p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <span class="font-bold text-sm text-slate-900">📌 Veli Rehberlik Tavsiyesi:</span>
+            <p class="text-slate-600 leading-relaxed">
+              Haftalık kontrolü yaparken “Neden hedefin altında kaldın?” gibi suçlayıcı bir dil yerine; “Bu hafta ciddi bir emek verdin, tebrik ederim. Kalan kısmı tamamlamanı zorlaştıran ne oldu, birlikte nasıl kolaylaştırabiliriz?” diyerek süreci destekleyiniz.
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-3">
+            <span class="font-bold text-sm text-slate-900">✍️ Hafta Sonu Onay & İmza</span>
+            <div class="space-y-2 text-[11px] text-slate-500">
+              <div>Öğrenci İmzası: ............................</div>
+              <div>Veli İmzası: ..................................</div>
+              <div>Tarih: ____ / ____ / 202__</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-2">
+      <p class="font-bold text-slate-800" id="footerBrandText">RehberAI • Dijital Rehberlik ve Sınav Danışmanlığı Portalı</p>
+      <p>MEB 2026–2027 müfredatı ve ÖSYM YKS yönergeleri doğrultusunda bilgilendirme ve planlama amacıyla hazırlanmıştır.</p>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-1 text-[11px] font-semibold" id="footerLinks">
+        <a href="https://github.com/merakediyoruzcom/rehber-ai-web" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline">GitHub: merakediyoruzcom/rehber-ai-web</a>
+        <span class="text-slate-300">•</span>
+        <button onclick="openProfileModal()" class="text-slate-600 hover:text-indigo-600 hover:underline">Kurum & İletişim Bilgilerini Düzenle</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= BLOK DÜZENLEME MODALI ================= -->
+  <div id="editModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-extrabold text-base text-slate-900">✏️ Etüt Kartını Düzenle</h3>
+        <button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Ders / Konu Başlığı</label>
+          <input type="text" id="editSubjectInput" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Alt Not / Soru Hedefi</label>
+          <input type="text" id="editNoteInput" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Renk Kategorisi</label>
+          <select id="editColorSelect" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold focus:ring-2 focus:ring-indigo-500 outline-none">
+            <option value="subject-mat">Matematik / Deneme (İndigo)</option>
+            <option value="subject-turkce">Türkçe / Edebiyat (Kırmızı)</option>
+            <option value="subject-fen">Fen Bilimleri (Yeşil)</option>
+            <option value="subject-sosyal">Sosyal Bilimler (Amber)</option>
+            <option value="subject-geo">Geometri (Mor)</option>
+            <option value="subject-dil">Yabancı Dil / YDT (Pembe)</option>
+            <option value="subject-rutin">Rutin / Tekrar (Turkuaz)</option>
+            <option value="subject-dinlenme">Dinlenme / Mola (Gri)</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 text-xs">
+        <button onclick="closeEditModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">İptal</button>
+        <button onclick="saveEditModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-sm">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= KURUM / PROFİL ÖZELLEŞTİRME MODALI ================= -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-extrabold text-base text-slate-900">⚙️ Kurum & Danışman Profili</h3>
+        <button onclick="closeProfileModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <p class="text-xs text-slate-500">Bilgileriniz sadece bu tarayıcıda saklanır; başlık, alt bilgi ve A4 PDF çıktılarında otomatik görünür.</p>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Site / Kurum Adı</label>
+          <input type="text" id="profBrandName" placeholder="Örn: RehberAI veya Umut Rehberlik" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Danışman / Öğretmen Adı</label>
+          <input type="text" id="profCounselor" placeholder="Örn: Uzm. Psk. Dan. ..." class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Web Sitesi veya Instagram URL (İsteğe bağlı)</label>
+          <input type="url" id="profWebsite" placeholder="https://instagram.com/..." class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">WhatsApp / İletişim Linki (İsteğe bağlı)</label>
+          <input type="url" id="profContact" placeholder="https://wa.me/905..." class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+      </div>
+      <div class="flex justify-between items-center pt-2 border-t border-slate-100 text-xs">
+        <button onclick="resetProfile()" class="px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 font-bold">Varsayılana Dön</button>
+        <div class="flex gap-2">
+          <button onclick="closeProfileModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">İptal</button>
+          <button onclick="saveProfile()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-sm">Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastBox" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-xl no-print"></div>
+
+  <!-- ================= SCRIPT LOGIC ================= -->
+  <script>
+    let currentMainTab = 'calc_module';
+    let currentRole = 'ogrenci';
+    let editingEl = null;
+    let lastScores = {};
+
+    const subjectColors = {
+      'TYT Matematik': 'subject-mat',
+      'AYT Matematik': 'subject-mat',
+      'LGS Matematik': 'subject-mat',
+      'Matematik': 'subject-mat',
+      'TYT Türkçe': 'subject-turkce',
+      'LGS Türkçe': 'subject-turkce',
+      'Türkçe': 'subject-turkce',
+      'Edebiyat': 'subject-turkce',
+      'Fizik': 'subject-fen',
+      'Kimya': 'subject-fen',
+      'Biyoloji': 'subject-fen',
+      'TYT Fen': 'subject-fen',
+      'LGS Fen': 'subject-fen',
+      'Fen Bilimleri': 'subject-fen',
+      'Tarih': 'subject-sosyal',
+      'Tarih-1 & 2': 'subject-sosyal',
+      'Coğrafya': 'subject-sosyal',
+      'Coğrafya-1 & 2': 'subject-sosyal',
+      'Felsefe & DKAB': 'subject-sosyal',
+      'TYT Sosyal': 'subject-sosyal',
+      'İnkılap Tarihi': 'subject-sosyal',
+      'Sosyal Bilgiler': 'subject-sosyal',
+      'Geometri': 'subject-geo',
+      'YDT Reading & Vocab': 'subject-dil',
+      'YDT Grammar & Cloze': 'subject-dil',
+      'YDT Çeviri & Paragraf': 'subject-dil',
+      'İngilizce / Din': 'subject-dil',
+      'Paragraf & Problem': 'subject-rutin',
+      'Haftalık Tekrar': 'subject-rutin',
+      'Deneme Analizi': 'subject-rutin',
+      'Eksik Tekrarı': 'subject-rutin',
+      'Genel Deneme': 'subject-mat',
+      'LGS Genel Deneme': 'subject-mat',
+      'Dinlenme': 'subject-dinlenme'
+    };
+
+    const COLOR_CLASSES = [
+      'subject-mat', 'subject-turkce', 'subject-fen', 'subject-sosyal',
+      'subject-geo', 'subject-dil', 'subject-rutin', 'subject-dinlenme'
+    ];
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(box._t);
+      box._t = setTimeout(() => box.classList.add('hidden'), 2800);
+    }
+
+    // ==========================================
+    // TAB SWITCHING
+    // ==========================================
+    function switchMainTab(tab) {
+      currentMainTab = tab;
+      const tabBtns = {
+        calc_module: 'btn-tab-calc',
+        yks_robot: 'btn-tab-yks',
+        lgs_robot: 'btn-tab-lgs',
+        ai_counselor: 'btn-tab-counselor',
+        parent_tracking: 'btn-tab-tracking'
+      };
+
+      Object.keys(tabBtns).forEach(t => {
+        const btn = document.getElementById(tabBtns[t]);
+        if (!btn) return;
+        if (t === tab) {
+          btn.classList.add('tab-active');
+          btn.classList.remove('bg-white', 'hover:bg-slate-100', 'text-slate-700', 'border-slate-200', 'font-semibold');
+        } else {
+          btn.classList.remove('tab-active');
+          btn.classList.add('bg-white', 'hover:bg-slate-100', 'text-slate-700', 'border-slate-200', 'font-semibold');
+        }
+      });
+
+      document.getElementById('tab-calc-module').classList.toggle('hidden', tab !== 'calc_module');
+      document.getElementById('tab-yks-robot').classList.toggle('hidden', tab !== 'yks_robot');
+      document.getElementById('tab-lgs-robot').classList.toggle('hidden', tab !== 'lgs_robot');
+      document.getElementById('tab-counselor').classList.toggle('hidden', tab !== 'ai_counselor');
+      document.getElementById('tab-parent-tracking').classList.toggle('hidden', tab !== 'parent_tracking');
+
+      if (tab === 'calc_module') calculateNetAndScores();
+      if (tab === 'yks_robot') generateYKSSchedule();
+      if (tab === 'lgs_robot') generateLGSSchedule();
+      if (tab === 'parent_tracking') renderParentTracking();
+    }
+
+    // ==========================================
+    // YKS 2026-2027 PUAN & SIRALAMA MOTORU
+    // ==========================================
+    function getNet(dId, yId, maxQ) {
+      const dEl = document.getElementById(dId);
+      const yEl = document.getElementById(yId);
+      let d = parseFloat(dEl.value) || 0;
+      let y = parseFloat(yEl.value) || 0;
+
+      if (d < 0) { d = 0; dEl.value = 0; }
+      if (d > maxQ) { d = maxQ; dEl.value = maxQ; }
+      if (y < 0) { y = 0; yEl.value = 0; }
+      if (d + y > maxQ) {
+        y = Math.max(0, maxQ - d);
+        yEl.value = y;
+      }
+      return d - (y * 0.25);
+    }
+
+    // 2025-2026 ÖSYM yığılma verilerine göre log-lineer sıralama interpolasyonu
+    const RANK_TABLES = {
+      tyt: [
+        [560, 1], [540, 250], [515, 2200], [485, 11000], [450, 38000],
+        [410, 105000], [370, 230000], [330, 440000], [290, 760000], [250, 1200000], [180, 2100000]
+      ],
+      say: [
+        [560, 1], [545, 350], [525, 2500], [500, 9500], [475, 24000],
+        [445, 48000], [410, 88000], [370, 155000], [330, 250000], [280, 430000], [200, 850000]
+      ],
+      ea: [
+        [560, 1], [520, 120], [490, 1200], [455, 6500], [420, 21000],
+        [385, 55000], [350, 120000], [310, 250000], [270, 480000], [200, 950000]
+      ],
+      soz: [
+        [560, 1], [515, 80], [480, 900], [445, 4800], [410, 16000],
+        [375, 45000], [340, 110000], [300, 240000], [250, 520000], [190, 900000]
+      ],
+      dil: [
+        [560, 1], [530, 200], [500, 1500], [465, 5500], [430, 13000],
+        [390, 25000], [350, 42000], [300, 70000], [240, 110000], [180, 160000]
+      ]
+    };
+
+    function formatTR(n) {
+      return Math.round(n).toLocaleString('tr-TR');
+    }
+
+    function estimateRank(score, type, eligible) {
+      if (!eligible) return "Hesaplanmadı (≥0.5 net)";
+      const pts = RANK_TABLES[type] || RANK_TABLES.tyt;
+      if (score >= pts[0][0]) return "Tahmini: İlk 50";
+      const last = pts[pts.length - 1];
+      if (score <= last[0]) return `Tahmini: ${formatTR(last[1])}+`;
+
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [sHi, rHi] = pts[i];
+        const [sLo, rLo] = pts[i + 1];
+        if (score <= sHi && score >= sLo) {
+          const t = (sHi - score) / (sHi - sLo);
+          const logRank = Math.log(rHi) + t * (Math.log(rLo) - Math.log(rHi));
+          const est = Math.max(1, Math.round(Math.exp(logRank)));
+          const low = Math.max(1, Math.round(est * 0.85));
+          const high = Math.round(est * 1.15);
+          return `~${formatTR(est)} (${formatTR(low)}–${formatTR(high)})`;
+        }
+      }
+      return "—";
+    }
+
+    function calculateNetAndScores() {
+      // 1. TYT Netleri
+      const tytTurkce = getNet('d_tyt_turkce', 'y_tyt_turkce', 40);
+      const tytSosyal = getNet('d_tyt_sosyal', 'y_tyt_sosyal', 20);
+      const tytMat = getNet('d_tyt_mat', 'y_tyt_mat', 40);
+      const tytFen = getNet('d_tyt_fen', 'y_tyt_fen', 20);
+
+      document.getElementById('net_tyt_turkce').textContent = tytTurkce.toFixed(2) + " Net";
+      document.getElementById('net_tyt_sosyal').textContent = tytSosyal.toFixed(2) + " Net";
+      document.getElementById('net_tyt_mat').textContent = tytMat.toFixed(2) + " Net";
+      document.getElementById('net_tyt_fen').textContent = tytFen.toFixed(2) + " Net";
+
+      const totalTytNet = tytTurkce + tytSosyal + tytMat + tytFen;
+      document.getElementById('tytTotalNetDisplay').textContent = `Toplam TYT Neti: ${totalTytNet.toFixed(2)} / 120`;
+
+      // 2. AYT & YDT Netleri
+      const aytMat = getNet('d_ayt_mat', 'y_ayt_mat', 40);
+      const aytFizik = getNet('d_ayt_fizik', 'y_ayt_fizik', 14);
+      const aytKimya = getNet('d_ayt_kimya', 'y_ayt_kimya', 13);
+      const aytBiyoloji = getNet('d_ayt_biyoloji', 'y_ayt_biyoloji', 13);
+
+      const aytEdebiyat = getNet('d_ayt_edebiyat', 'y_ayt_edebiyat', 24);
+      const aytTarih1 = getNet('d_ayt_tarih1', 'y_ayt_tarih1', 10);
+      const aytCog1 = getNet('d_ayt_cog1', 'y_ayt_cog1', 6);
+
+      const aytTarih2 = getNet('d_ayt_tarih2', 'y_ayt_tarih2', 11);
+      const aytCog2 = getNet('d_ayt_cog2', 'y_ayt_cog2', 11);
+      const aytFelsefe = getNet('d_ayt_felsefe', 'y_ayt_felsefe', 12);
+      const aytDkab = getNet('d_ayt_dkab', 'y_ayt_dkab', 6);
+
+      const ydtDil = getNet('d_ydt_dil', 'y_ydt_dil', 80);
+
+      document.getElementById('net_ayt_mat').textContent = aytMat.toFixed(2) + " Net";
+      document.getElementById('net_ayt_fizik').textContent = aytFizik.toFixed(2) + " Net";
+      document.getElementById('net_ayt_kimya').textContent = aytKimya.toFixed(2) + " Net";
+      document.getElementById('net_ayt_biyoloji').textContent = aytBiyoloji.toFixed(2) + " Net";
+      document.getElementById('net_ayt_edebiyat').textContent = aytEdebiyat.toFixed(2) + " Net";
+      document.getElementById('net_ayt_tarih1').textContent = aytTarih1.toFixed(2) + " Net";
+      document.getElementById('net_ayt_cog1').textContent = aytCog1.toFixed(2) + " Net";
+      document.getElementById('net_ayt_tarih2').textContent = aytTarih2.toFixed(2) + " Net";
+      document.getElementById('net_ayt_cog2').textContent = aytCog2.toFixed(2) + " Net";
+      document.getElementById('net_ayt_felsefe').textContent = aytFelsefe.toFixed(2) + " Net";
+      document.getElementById('net_ayt_dkab').textContent = aytDkab.toFixed(2) + " Net";
+      document.getElementById('net_ydt_dil').textContent = ydtDil.toFixed(2) + " Net";
+
+      const aytSayNet = aytMat + aytFizik + aytKimya + aytBiyoloji;
+      const aytEaNet = aytMat + aytEdebiyat + aytTarih1 + aytCog1;
+      const aytSozNet = aytEdebiyat + aytTarih1 + aytCog1 + aytTarih2 + aytCog2 + aytFelsefe + aytDkab;
+      const maxAytNet = Math.max(0, aytSayNet, aytEaNet, aytSozNet);
+      document.getElementById('aytTotalNetDisplay').textContent = `En Yüksek AYT: ${maxAytNet.toFixed(2)} / 80`;
+
+      // 3. OBP Hesaplama
+      let diploma = parseFloat(document.getElementById('diplomaGrade').value);
+      if (isNaN(diploma)) diploma = 85;
+      diploma = Math.min(100, Math.max(50, diploma));
+      const obp = diploma * 5;
+      document.getElementById('obpDisplay').textContent = obp.toFixed(1);
+
+      const isBroken = document.getElementById('brokenObpCb').checked;
+      const obpAdd = obp * (isBroken ? 0.06 : 0.12);
+      document.getElementById('obpAddDisplay').textContent = "+" + obpAdd.toFixed(2);
+
+      // 4. ÖSYM 2025-2026 Katsayı Modeli (Ham: 100-500, Yerleştirme: +OBP max 560)
+      const clampHam = v => Math.min(500, Math.max(100, v));
+
+      const tytEligible = (tytTurkce >= 0.5 || tytMat >= 0.5);
+      const tytHam = clampHam(100 + (tytTurkce * 3.30) + (tytMat * 3.30) + (tytSosyal * 3.40) + (tytFen * 3.40));
+      const tytYer = tytEligible ? tytHam + obpAdd : 100;
+
+      const tyt40 = (tytHam - 100) * 0.40;
+
+      const sayEligible = tytEligible && (aytMat >= 0.5 || (aytFizik + aytKimya + aytBiyoloji) >= 0.5);
+      const sayHam = clampHam(100 + tyt40 + (aytMat * 3.00) + (aytFizik * 2.85) + (aytKimya * 3.07) + (aytBiyoloji * 3.07));
+      const sayYer = sayEligible ? sayHam + obpAdd : 100;
+
+      const eaEligible = tytEligible && (aytMat >= 0.5 || (aytEdebiyat + aytTarih1 + aytCog1) >= 0.5);
+      const eaHam = clampHam(100 + tyt40 + (aytMat * 3.00) + (aytEdebiyat * 3.00) + (aytTarih1 * 2.80) + (aytCog1 * 3.33));
+      const eaYer = eaEligible ? eaHam + obpAdd : 100;
+
+      const sozEligible = tytEligible && ((aytEdebiyat + aytTarih1 + aytCog1) >= 0.5 || (aytTarih2 + aytCog2 + aytFelsefe + aytDkab) >= 0.5);
+      const sozHam = clampHam(100 + tyt40 + (aytEdebiyat * 3.00) + (aytTarih1 * 2.80) + (aytCog1 * 3.33) + (aytTarih2 * 2.91) + (aytCog2 * 2.91) + (aytFelsefe * 3.00) + (aytDkab * 3.33));
+      const sozYer = sozEligible ? sozHam + obpAdd : 100;
+
+      const dilEligible = tytEligible && (ydtDil >= 0.5);
+      const dilHam = clampHam(100 + tyt40 + (ydtDil * 3.00));
+      const dilYer = dilEligible ? dilHam + obpAdd : 100;
+
+      document.getElementById('res_tyt_ham').textContent = tytHam.toFixed(3);
+      document.getElementById('res_tyt_yer').textContent = tytEligible ? tytYer.toFixed(3) : "—";
+      document.getElementById('res_tyt_rank').textContent = estimateRank(tytYer, 'tyt', tytEligible);
+
+      document.getElementById('res_say_ham').textContent = sayHam.toFixed(3);
+      document.getElementById('res_say_yer').textContent = sayEligible ? sayYer.toFixed(3) : "—";
+      document.getElementById('res_say_rank').textContent = estimateRank(sayYer, 'say', sayEligible);
+
+      document.getElementById('res_ea_ham').textContent = eaHam.toFixed(3);
+      document.getElementById('res_ea_yer').textContent = eaEligible ? eaYer.toFixed(3) : "—";
+      document.getElementById('res_ea_rank').textContent = estimateRank(eaYer, 'ea', eaEligible);
+
+      document.getElementById('res_soz_ham').textContent = sozHam.toFixed(3);
+      document.getElementById('res_soz_yer').textContent = sozEligible ? sozYer.toFixed(3) : "—";
+      document.getElementById('res_soz_rank').textContent = estimateRank(sozYer, 'soz', sozEligible);
+
+      document.getElementById('res_dil_ham').textContent = dilHam.toFixed(3);
+      document.getElementById('res_dil_yer').textContent = dilEligible ? dilYer.toFixed(3) : "—";
+      document.getElementById('res_dil_rank').textContent = estimateRank(dilYer, 'dil', dilEligible);
+
+      lastScores = {
+        tytTurkce, tytSosyal, tytMat, tytFen, totalTytNet,
+        aytSayNet, aytEaNet, aytSozNet, ydtDil,
+        tytYer, sayYer, eaYer, sozYer, dilYer,
+        tytEligible, sayEligible, eaEligible, sozEligible, dilEligible
+      };
+    }
+
+    function setVal(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.value = val;
+    }
+
+    function clearCalcInputs() {
+      document.querySelectorAll('#tab-calc-module input[type="number"]').forEach(i => {
+        if (i.id !== 'diplomaGrade') i.value = '';
+      });
+      document.getElementById('diplomaGrade').value = 85;
+      document.getElementById('brokenObpCb').checked = false;
+      calculateNetAndScores();
+    }
+
+    function loadCalcPreset(type) {
+      clearCalcInputs();
+      if (type === 'tip') {
+        setVal('d_tyt_turkce', 34); setVal('y_tyt_turkce', 4);
+        setVal('d_tyt_sosyal', 16); setVal('y_tyt_sosyal', 2);
+        setVal('d_tyt_mat', 35); setVal('y_tyt_mat', 3);
+        setVal('d_tyt_fen', 18); setVal('y_tyt_fen', 2);
+        setVal('d_ayt_mat', 36); setVal('y_ayt_mat', 2);
+        setVal('d_ayt_fizik', 12); setVal('y_ayt_fizik', 2);
+        setVal('d_ayt_kimya', 12); setVal('y_ayt_kimya', 1);
+        setVal('d_ayt_biyoloji', 12); setVal('y_ayt_biyoloji', 1);
+        setVal('diplomaGrade', 95);
+      } else if (type === 'muhendislik') {
+        setVal('d_tyt_turkce', 33); setVal('y_tyt_turkce', 5);
+        setVal('d_tyt_sosyal', 15); setVal('y_tyt_sosyal', 3);
+        setVal('d_tyt_mat', 37); setVal('y_tyt_mat', 2);
+        setVal('d_tyt_fen', 19); setVal('y_tyt_fen', 1);
+        setVal('d_ayt_mat', 38); setVal('y_ayt_mat', 1);
+        setVal('d_ayt_fizik', 13); setVal('y_ayt_fizik', 1);
+        setVal('d_ayt_kimya', 12); setVal('y_ayt_kimya', 1);
+        setVal('d_ayt_biyoloji', 11); setVal('y_ayt_biyoloji', 2);
+        setVal('diplomaGrade', 92);
+      } else if (type === 'hukuk') {
+        setVal('d_tyt_turkce', 35); setVal('y_tyt_turkce', 3);
+        setVal('d_tyt_sosyal', 17); setVal('y_tyt_sosyal', 2);
+        setVal('d_tyt_mat', 28); setVal('y_tyt_mat', 4);
+        setVal('d_tyt_fen', 10); setVal('y_tyt_fen', 4);
+        setVal('d_ayt_mat', 28); setVal('y_ayt_mat', 4);
+        setVal('d_ayt_edebiyat', 21); setVal('y_ayt_edebiyat', 3);
+        setVal('d_ayt_tarih1', 8); setVal('y_ayt_tarih1', 2);
+        setVal('d_ayt_cog1', 5); setVal('y_ayt_cog1', 1);
+        setVal('diplomaGrade', 90);
+      } else if (type === 'psikoloji') {
+        setVal('d_tyt_turkce', 32); setVal('y_tyt_turkce', 5);
+        setVal('d_tyt_sosyal', 16); setVal('y_tyt_sosyal', 3);
+        setVal('d_tyt_mat', 22); setVal('y_tyt_mat', 4);
+        setVal('d_tyt_fen', 8); setVal('y_tyt_fen', 3);
+        setVal('d_ayt_mat', 22); setVal('y_ayt_mat', 4);
+        setVal('d_ayt_edebiyat', 19); setVal('y_ayt_edebiyat', 3);
+        setVal('d_ayt_tarih1', 7); setVal('y_ayt_tarih1', 2);
+        setVal('d_ayt_cog1', 5); setVal('y_ayt_cog1', 1);
+        setVal('diplomaGrade', 87);
+      } else if (type === 'sozel') {
+        setVal('d_tyt_turkce', 34); setVal('y_tyt_turkce', 4);
+        setVal('d_tyt_sosyal', 18); setVal('y_tyt_sosyal', 1);
+        setVal('d_tyt_mat', 14); setVal('y_tyt_mat', 4);
+        setVal('d_tyt_fen', 5); setVal('y_tyt_fen', 3);
+        setVal('d_ayt_edebiyat', 21); setVal('y_ayt_edebiyat', 2);
+        setVal('d_ayt_tarih1', 9); setVal('y_ayt_tarih1', 1);
+        setVal('d_ayt_cog1', 5); setVal('y_ayt_cog1', 1);
+        setVal('d_ayt_tarih2', 9); setVal('y_ayt_tarih2', 2);
+        setVal('d_ayt_cog2', 9); setVal('y_ayt_cog2', 1);
+        setVal('d_ayt_felsefe', 10); setVal('y_ayt_felsefe', 2);
+        setVal('d_ayt_dkab', 5); setVal('y_ayt_dkab', 1);
+        setVal('diplomaGrade', 88);
+      } else if (type === 'dil') {
+        setVal('d_tyt_turkce', 33); setVal('y_tyt_turkce', 4);
+        setVal('d_tyt_sosyal', 16); setVal('y_tyt_sosyal', 2);
+        setVal('d_tyt_mat', 18); setVal('y_tyt_mat', 4);
+        setVal('d_tyt_fen', 6); setVal('y_tyt_fen', 2);
+        setVal('d_ydt_dil', 72); setVal('y_ydt_dil', 5);
+        setVal('diplomaGrade', 90);
+      }
+      calculateNetAndScores();
+      showToast("Hazır hedef şablonu yüklendi!");
+    }
+
+    function copyScoreSummary() {
+      const lines = [
+        `📊 RehberAI YKS 2026-2027 Puan Özeti`,
+        `${document.getElementById('tytTotalNetDisplay').textContent}`,
+        `• Y-TYT: ${document.getElementById('res_tyt_yer').textContent} (${document.getElementById('res_tyt_rank').textContent})`,
+        `• Y-SAY: ${document.getElementById('res_say_yer').textContent} (${document.getElementById('res_say_rank').textContent})`,
+        `• Y-EA: ${document.getElementById('res_ea_yer').textContent} (${document.getElementById('res_ea_rank').textContent})`,
+        `• Y-SÖZ: ${document.getElementById('res_soz_yer').textContent} (${document.getElementById('res_soz_rank').textContent})`,
+        `• Y-DİL: ${document.getElementById('res_dil_yer').textContent} (${document.getElementById('res_dil_rank').textContent})`
+      ].join('\n');
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(lines).then(() => showToast("Sonuç özeti panoya kopyalandı!"));
+      } else {
+        showToast("Kopyalama bu tarayıcıda desteklenmiyor.");
+      }
+    }
+
+    function sendCalculatedScoresToAI() {
+      switchMainTab('ai_counselor');
+      const tytNet = document.getElementById('tytTotalNetDisplay').textContent;
+      const sayRank = document.getElementById('res_say_rank').textContent;
+      const eaRank = document.getElementById('res_ea_rank').textContent;
+      const sozRank = document.getElementById('res_soz_rank').textContent;
+      const query = `YKS puan motorunda netlerimi hesapladım (${tytNet}). SAY: ${sayRank}, EA: ${eaRank}, SÖZ: ${sozRank}. Netlerimi nasıl yükseltebilirim?`;
+      document.getElementById('userInput').value = query;
+      sendMessage();
+    }
+
+    function syncCalculatedToSchedule() {
+      const s = lastScores;
+      let chosenField = 'sayisal';
+      let label = 'Sayısal';
+
+      const scores = [
+        { key: 'sayisal', label: 'Sayısal', val: s.aytSayNet || 0 },
+        { key: 'esit_agirlik', label: 'Eşit Ağırlık', val: s.aytEaNet || 0 },
+        { key: 'sozel', label: 'Sözel', val: s.aytSozNet || 0 },
+        { key: 'ydt', label: 'YDT (Yabancı Dil)', val: (s.ydtDil || 0) * 0.9 }
+      ].sort((a, b) => b.val - a.val);
+
+      if (scores[0].val >= 5) {
+        chosenField = scores[0].key;
+        label = scores[0].label;
+      } else if ((s.totalTytNet || 0) > 0) {
+        chosenField = 'tyt_only';
+        label = 'TYT Odaklı';
+      }
+
+      // Zayıf TYT dersini bul
+      const tytMap = [
+        { name: 'TYT Matematik', ratio: (s.tytMat || 0) / 40 },
+        { name: 'TYT Türkçe', ratio: (s.tytTurkce || 0) / 40 },
+        { name: 'TYT Fen', ratio: (s.tytFen || 0) / 20 },
+        { name: 'TYT Sosyal', ratio: (s.tytSosyal || 0) / 20 }
+      ].sort((a, b) => a.ratio - b.ratio);
+
+      document.getElementById('yksField').value = chosenField;
+      switchMainTab('yks_robot');
+
+      const banner = document.getElementById('syncNoticeBanner');
+      const txt = document.getElementById('syncNoticeText');
+      txt.textContent = `Netlerinize göre "${label}" programı otomatik seçildi. Öncelikli geliştirme alanınız: ${tytMap[0].name} (mevcut oran: %${Math.max(0, Math.round(tytMap[0].ratio * 100))}).`;
+      banner.classList.remove('hidden');
+      showToast(`Program "${label}" alanına göre güncellendi!`);
+    }
+
+    // ==========================================
+    // YKS ÇALIŞMA PROGRAMI ROBOTU
+    // ==========================================
+    const YKS_CURRICULA = {
+      sayisal: [
+        ['TYT Matematik', 'Fizik', 'TYT Türkçe', 'Geometri', 'Kimya', 'Biyoloji'],
+        ['AYT Matematik', 'Kimya', 'Biyoloji', 'TYT Matematik', 'Fizik', 'Geometri'],
+        ['TYT Matematik', 'Fizik', 'AYT Matematik', 'Geometri', 'TYT Türkçe', 'Biyoloji'],
+        ['Kimya', 'Biyoloji', 'AYT Matematik', 'TYT Türkçe', 'Fizik', 'TYT Sosyal'],
+        ['AYT Matematik', 'Fizik', 'Geometri', 'Kimya', 'Biyoloji', 'Eksik Tekrarı'],
+        ['Genel Deneme', 'Deneme Analizi', 'Eksik Tekrarı', 'Geometri', 'AYT Matematik', 'Fizik']
+      ],
+      esit_agirlik: [
+        ['TYT Matematik', 'Edebiyat', 'TYT Türkçe', 'Geometri', 'Tarih', 'Coğrafya'],
+        ['AYT Matematik', 'Tarih', 'Coğrafya', 'TYT Matematik', 'Edebiyat', 'Geometri'],
+        ['TYT Matematik', 'Edebiyat', 'AYT Matematik', 'Geometri', 'TYT Türkçe', 'TYT Fen'],
+        ['Tarih', 'Coğrafya', 'AYT Matematik', 'TYT Türkçe', 'Edebiyat', 'TYT Matematik'],
+        ['AYT Matematik', 'Edebiyat', 'Geometri', 'Tarih', 'Coğrafya', 'Eksik Tekrarı'],
+        ['Genel Deneme', 'Deneme Analizi', 'Eksik Tekrarı', 'Geometri', 'AYT Matematik', 'Edebiyat']
+      ],
+      sozel: [
+        ['TYT Türkçe', 'Edebiyat', 'Tarih-1 & 2', 'Coğrafya-1 & 2', 'Felsefe & DKAB', 'TYT Matematik'],
+        ['Edebiyat', 'Tarih-1 & 2', 'TYT Türkçe', 'Felsefe & DKAB', 'Coğrafya-1 & 2', 'Eksik Tekrarı'],
+        ['TYT Türkçe', 'Edebiyat', 'Coğrafya-1 & 2', 'Tarih-1 & 2', 'Felsefe & DKAB', 'TYT Sosyal'],
+        ['Edebiyat', 'Felsefe & DKAB', 'TYT Türkçe', 'Tarih-1 & 2', 'Coğrafya-1 & 2', 'TYT Matematik'],
+        ['Edebiyat', 'Tarih-1 & 2', 'Coğrafya-1 & 2', 'Felsefe & DKAB', 'TYT Türkçe', 'Eksik Tekrarı'],
+        ['Genel Deneme', 'Deneme Analizi', 'Eksik Tekrarı', 'Edebiyat', 'Tarih-1 & 2', 'Coğrafya-1 & 2']
+      ],
+      ydt: [
+        ['YDT Reading & Vocab', 'TYT Türkçe', 'YDT Grammar & Cloze', 'TYT Matematik', 'YDT Çeviri & Paragraf', 'TYT Sosyal'],
+        ['YDT Grammar & Cloze', 'TYT Matematik', 'YDT Reading & Vocab', 'TYT Türkçe', 'YDT Çeviri & Paragraf', 'TYT Fen'],
+        ['YDT Çeviri & Paragraf', 'TYT Türkçe', 'YDT Reading & Vocab', 'TYT Sosyal', 'YDT Grammar & Cloze', 'TYT Matematik'],
+        ['YDT Reading & Vocab', 'TYT Matematik', 'YDT Grammar & Cloze', 'TYT Türkçe', 'YDT Çeviri & Paragraf', 'Eksik Tekrarı'],
+        ['YDT Çeviri & Paragraf', 'YDT Reading & Vocab', 'TYT Türkçe', 'TYT Sosyal', 'YDT Grammar & Cloze', 'Eksik Tekrarı'],
+        ['Genel Deneme', 'Deneme Analizi', 'YDT Reading & Vocab', 'Eksik Tekrarı', 'TYT Türkçe', 'YDT Çeviri & Paragraf']
+      ],
+      tyt_only: [
+        ['TYT Matematik', 'TYT Türkçe', 'TYT Fen', 'Geometri', 'TYT Sosyal', 'Eksik Tekrarı'],
+        ['TYT Türkçe', 'TYT Matematik', 'TYT Sosyal', 'TYT Fen', 'Geometri', 'TYT Matematik'],
+        ['TYT Matematik', 'Geometri', 'TYT Türkçe', 'TYT Fen', 'TYT Sosyal', 'Eksik Tekrarı'],
+        ['TYT Türkçe', 'TYT Fen', 'TYT Matematik', 'TYT Sosyal', 'Geometri', 'TYT Türkçe'],
+        ['TYT Matematik', 'TYT Türkçe', 'Geometri', 'TYT Fen', 'TYT Sosyal', 'Eksik Tekrarı'],
+        ['Genel Deneme', 'Deneme Analizi', 'Eksik Tekrarı', 'TYT Matematik', 'TYT Türkçe', 'Geometri']
+      ]
+    };
+
+    function generateYKSSchedule() {
+      const field = document.getElementById('yksField').value;
+      const numBlocks = parseInt(document.getElementById('yksBlocks').value, 10);
+      const restDay = parseInt(document.getElementById('yksRestDay').value, 10);
+      const qPerBlock = parseInt(document.getElementById('yksQuestionPerBlock').value, 10);
+      const withParagraf = document.getElementById('yksParagrafCb').checked;
+      const withProblem = document.getElementById('yksProblemCb').checked;
+      const withDeneme = document.getElementById('yksDenemeCb').checked;
+
+      const basePlan = YKS_CURRICULA[field] || YKS_CURRICULA.sayisal;
+      const tbody = document.getElementById('yksTableBody');
+      let html = '';
+
+      // Aktif gün indekslerini dinlenme gününe göre eşle (böylece 2 gün dinlenme çıkmaz)
+      const dayPlanIndex = {};
+      let planCursor = 0;
+      for (let d = 0; d < 7; d++) {
+        if (d === restDay) {
+          dayPlanIndex[d] = -1;
+        } else {
+          dayPlanIndex[d] = planCursor % basePlan.length;
+          planCursor++;
+        }
+      }
+
+      let totalQuestions = 0;
+      let totalBlocks = 0;
+      const subjectsSet = new Set();
+
+      if (withParagraf || withProblem) {
+        html += `<tr class="bg-indigo-50/50 font-bold">
+          <td class="p-2.5 text-center text-indigo-700 border-r border-slate-200">RUTİN</td>`;
+        for (let d = 0; d < 7; d++) {
+          if (d === restDay) {
+            html += `<td class="p-2.5 text-center text-slate-400">Serbest Zaman</td>`;
+          } else {
+            const routineQ = (withParagraf ? 20 : 0) + (withProblem ? 15 : 0);
+            totalQuestions += routineQ;
+            html += `<td class="p-2.5 text-center text-xs">
+              <div class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">
+                ${withParagraf ? '20 Paragraf' : ''}${withParagraf && withProblem ? ' + ' : ''}${withProblem ? '15 Problem' : ''}
+              </div>
+            </td>`;
+          }
+        }
+        html += `</tr>`;
+      }
+
+      for (let b = 0; b < numBlocks; b++) {
+        html += `<tr>
+          <td class="p-2.5 text-center font-bold text-slate-500 border-r border-slate-200">${b + 1}. Etüt</td>`;
+
+        for (let d = 0; d < 7; d++) {
+          if (d === restDay) {
+            html += `<td class="p-2.5"><div class="p-2.5 rounded-xl subject-dinlenme text-center text-[11px] font-semibold">☕ Dinlenme</div></td>`;
+          } else if (d === 5 && b === 0 && withDeneme) {
+            html += `<td class="p-2.5" rowspan="${Math.min(2, numBlocks)}">
+              <div class="p-3 rounded-xl bg-purple-100 text-purple-900 border-l-4 border-purple-600 font-bold text-xs shadow-sm cursor-pointer hover:opacity-90" onclick="openEditModal(this)">
+                <div class="card-title font-bold">📝 GENEL TYT DENEMESİ</div>
+                <div class="card-note text-[10px] font-normal text-purple-700 mt-0.5">10:15 – 13:00 (165 dk • 120 Soru)</div>
+              </div>
+            </td>`;
+            totalQuestions += 120;
+            totalBlocks++;
+            subjectsSet.add("TYT Deneme");
+          } else if (d === 5 && b === 1 && withDeneme) {
+            // merged rowspan
+          } else {
+            const dayArr = basePlan[dayPlanIndex[d]];
+            const rawSubject = dayArr[b % dayArr.length];
+            const colorClass = subjectColors[rawSubject] || 'subject-mat';
+            subjectsSet.add(rawSubject);
+            totalQuestions += qPerBlock;
+            totalBlocks++;
+
+            html += `<td class="p-2.5">
+              <div class="p-2.5 rounded-xl ${colorClass} text-xs font-semibold cursor-pointer hover:opacity-90 transition-all shadow-sm" onclick="openEditModal(this)">
+                <div class="card-title font-bold">${escapeHtml(rawSubject)}</div>
+                <div class="card-note text-[11px] opacity-80 mt-0.5">🎯 ${qPerBlock} Soru + Analiz</div>
+              </div>
+            </td>`;
+          }
+        }
+        html += `</tr>`;
+      }
+
+      tbody.innerHTML = html;
+      document.getElementById('yksTotalQuestions').textContent = formatTR(totalQuestions);
+      document.getElementById('yksTotalBlocks').textContent = totalBlocks + " Blok";
+      document.getElementById('yksUniqueSubjects').textContent = subjectsSet.size + " Ders";
+      document.getElementById('targetQFoot').textContent = formatTR(totalQuestions);
+
+      const routineParts = [];
+      if (withParagraf) routineParts.push("20 Paragraf");
+      if (withProblem) routineParts.push("15 Problem");
+      document.getElementById('routineFootText').textContent = routineParts.length
+        ? "• Sabah: " + routineParts.join(" + ")
+        : "• Sabah: 15 dk Konu Özet Tekrarı";
+    }
+
+    // ==========================================
+    // LGS & ORTAOKUL PROGRAM ROBOTU
+    // ==========================================
+    function generateLGSSchedule() {
+      const grade = document.getElementById('lgsGrade').value;
+      const numBlocks = parseInt(document.getElementById('lgsBlocks').value, 10);
+      const targetQ = parseInt(document.getElementById('lgsQuestionTarget').value, 10);
+      const qPerEtut = Math.max(10, Math.round(targetQ / (numBlocks * 6)));
+
+      const isEighth = grade === '8';
+      const socialName = isEighth ? 'İnkılap Tarihi' : 'Sosyal Bilgiler';
+      const mathName = isEighth ? 'LGS Matematik' : 'Matematik';
+      const trName = isEighth ? 'LGS Türkçe' : 'Türkçe';
+      const fenName = isEighth ? 'LGS Fen' : 'Fen Bilimleri';
+
+      document.getElementById('lgsPrintTitle').textContent = isEighth
+        ? '8. SINIF LGS HAFTALIK DERS ÇALIŞMA PROGRAMI'
+        : `${grade}. SINIF ORTAOKUL HAFTALIK DERS ÇALIŞMA PROGRAMI`;
+      document.getElementById('lgsPrintSubtitle').textContent = isEighth
+        ? `Haftalık Hedef: ${targetQ} Yeni Nesil Soru • Günlük 25 Sayfa Kitap Okuma`
+        : `Haftalık Hedef: ${targetQ} Soru • Okul Tekrarı & Günlük 20 Sayfa Kitap Okuma`;
+
+      const lgsPlan = [
+        [mathName, trName, fenName, socialName],
+        [fenName, mathName, socialName, trName],
+        [trName, mathName, 'İngilizce / Din', fenName],
+        [fenName, trName, mathName, socialName],
+        [mathName, fenName, 'Haftalık Tekrar', trName],
+        [isEighth ? 'LGS Genel Deneme' : 'Haftalık Tarama', 'Deneme Analizi', 'Eksik Tekrarı', mathName]
+      ];
+
+      const timeSlots = ['17:30–18:10', '18:25–19:05', '19:30–20:10', '20:25–21:05'];
+      const tbody = document.getElementById('lgsTableBody');
+      let html = '';
+
+      for (let b = 0; b < numBlocks; b++) {
+        html += `<tr>
+          <td class="p-2.5 text-center font-bold text-slate-500 border-r border-slate-200">${b + 1}. Etüt<br><span class="text-[10px] font-normal">${timeSlots[b] || '40 dk'}</span></td>`;
+        for (let d = 0; d < 7; d++) {
+          if (d === 6) {
+            html += `<td class="p-2.5"><div class="p-2.5 rounded-xl subject-dinlenme text-center text-xs">Aile & Dinlenme 🌿</div></td>`;
+          } else {
+            const subj = lgsPlan[d][b % lgsPlan[d].length];
+            const colorClass = subjectColors[subj] || 'subject-mat';
+            html += `<td class="p-2.5">
+              <div class="p-2.5 rounded-xl ${colorClass} text-xs font-semibold cursor-pointer hover:opacity-90 transition-all shadow-sm" onclick="openEditModal(this)">
+                <div class="card-title font-bold">${escapeHtml(subj)}</div>
+                <div class="card-note text-[10px] opacity-80 mt-0.5">🎯 ${qPerEtut} ${isEighth ? 'Yeni Nesil ' : ''}Soru</div>
+              </div>
+            </td>`;
+          }
+        }
+        html += `</tr>`;
+      }
+      tbody.innerHTML = html;
+    }
+
+    // ==========================================
+    // ETÜT KARTI DÜZENLEME MODALI
+    // ==========================================
+    function openEditModal(el) {
+      editingEl = el;
+      const titleEl = el.querySelector('.card-title');
+      const noteEl = el.querySelector('.card-note');
+      document.getElementById('editSubjectInput').value = titleEl ? titleEl.textContent.trim() : '';
+      document.getElementById('editNoteInput').value = noteEl ? noteEl.textContent.trim() : '';
+
+      const activeColor = COLOR_CLASSES.find(c => el.classList.contains(c)) || 'subject-mat';
+      document.getElementById('editColorSelect').value = activeColor;
+      document.getElementById('editModal').classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').classList.add('hidden');
+      editingEl = null;
+    }
+
+    function saveEditModal() {
+      if (!editingEl) return;
+      const newTitle = document.getElementById('editSubjectInput').value.trim();
+      const newNote = document.getElementById('editNoteInput').value.trim();
+      const newColor = document.getElementById('editColorSelect').value;
+
+      if (newTitle) {
+        const titleEl = editingEl.querySelector('.card-title');
+        const noteEl = editingEl.querySelector('.card-note');
+        if (titleEl) titleEl.textContent = newTitle;
+        if (noteEl) noteEl.textContent = newNote || 'Özel Çalışma';
+
+        COLOR_CLASSES.forEach(c => editingEl.classList.remove(c));
+        editingEl.classList.remove('bg-purple-100', 'text-purple-900', 'border-purple-600');
+        editingEl.classList.add(newColor);
+      }
+      closeEditModal();
+      showToast("Etüt kartı güncellendi!");
+    }
+
+    // ==========================================
+    // VELİ TAKİP KARTI (İNTERAKTİF + LOCALSTORAGE)
+    // ==========================================
+    const PARENT_DAYS = [
+      { id: 'pzt', name: 'Pazartesi', goal: 140, color: 'text-indigo-600' },
+      { id: 'sal', name: 'Salı', goal: 140, color: 'text-indigo-600' },
+      { id: 'car', name: 'Çarşamba', goal: 140, color: 'text-indigo-600' },
+      { id: 'per', name: 'Perşembe', goal: 140, color: 'text-indigo-600' },
+      { id: 'cum', name: 'Cuma', goal: 140, color: 'text-indigo-600' },
+      { id: 'cmt', name: 'Cumartesi', goal: 100, sub: 'Deneme + 100 S.', color: 'text-purple-600' },
+      { id: 'paz', name: 'Pazar', goal: 0, rest: true, color: 'text-rose-600' }
+    ];
+
+    function loadParentData() {
+      try {
+        return JSON.parse(localStorage.getItem('rehberai_parent_v2') || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveParentData(data) {
+      try {
+        localStorage.setItem('rehberai_parent_v2', JSON.stringify(data));
+      } catch {}
+    }
+
+    function renderParentTracking() {
+      const data = loadParentData();
+      const grid = document.getElementById('parentTrackingGrid');
+      let totalSolved = 0;
+      let totalGoal = 0;
+
+      grid.innerHTML = PARENT_DAYS.map(day => {
+        if (day.rest) {
+          return `<div class="p-3.5 rounded-xl bg-rose-50/50 border border-rose-200/70 space-y-2 flex flex-col justify-between">
+            <span class="font-bold block ${day.color}">${day.name}</span>
+            <div class="text-xs text-slate-500">Dinlenme & Analiz</div>
+            <div class="py-2 text-[11px] text-slate-600 font-semibold">Haftalık Kontrol</div>
+            <div class="text-[11px] text-emerald-600 font-bold">Değerlendirme ✓</div>
+          </div>`;
+        }
+
+        totalGoal += day.goal;
+        const entry = data[day.id] || { solved: '', stars: 0 };
+        const solvedNum = parseInt(entry.solved, 10) || 0;
+        totalSolved += solvedNum;
+
+        const starsHtml = [1, 2, 3, 4, 5].map(n =>
+          `<button type="button" onclick="setParentStar('${day.id}', ${n})" class="text-base leading-none transition-transform hover:scale-125 ${n <= entry.stars ? 'text-amber-400' : 'text-slate-300'}" aria-label="${n} yıldız">★</button>`
+        ).join('');
+
+        return `<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <span class="font-bold block ${day.color}">${day.name}</span>
+          <div class="text-[11px] text-slate-500">${day.sub || ('Hedef: ' + day.goal + ' Soru')}</div>
+          <input type="number" min="0" max="1000" placeholder="Çözülen" value="${escapeHtml(entry.solved)}" oninput="setParentSolved('${day.id}', this.value)" class="w-full p-2 text-center rounded-lg border border-slate-200 bg-white font-bold focus:ring-2 focus:ring-indigo-500 outline-none">
+          <div class="flex justify-center gap-0.5 pt-0.5">${starsHtml}</div>
+        </div>`;
+      }).join('');
+
+      const pct = totalGoal > 0 ? Math.min(100, Math.round((totalSolved / totalGoal) * 100)) : 0;
+      document.getElementById('parentTotalSolved').textContent = formatTR(totalSolved);
+      document.getElementById('parentTotalGoal').textContent = formatTR(totalGoal);
+      document.getElementById('parentProgressPct').textContent = pct + '%';
+      document.getElementById('parentProgressBar').style.width = pct + '%';
+    }
+
+    function setParentSolved(dayId, val) {
+      const data = loadParentData();
+      data[dayId] = data[dayId] || { solved: '', stars: 0 };
+      data[dayId].solved = val;
+      saveParentData(data);
+      updateParentProgressOnly();
+    }
+
+    function updateParentProgressOnly() {
+      const data = loadParentData();
+      let totalSolved = 0;
+      let totalGoal = 0;
+      PARENT_DAYS.forEach(d => {
+        if (!d.rest) {
+          totalGoal += d.goal;
+          totalSolved += parseInt((data[d.id] && data[d.id].solved) || 0, 10) || 0;
+        }
+      });
+      const pct = totalGoal > 0 ? Math.min(100, Math.round((totalSolved / totalGoal) * 100)) : 0;
+      document.getElementById('parentTotalSolved').textContent = formatTR(totalSolved);
+      document.getElementById('parentTotalGoal').textContent = formatTR(totalGoal);
+      document.getElementById('parentProgressPct').textContent = pct + '%';
+      document.getElementById('parentProgressBar').style.width = pct + '%';
+    }
+
+    function setParentStar(dayId, stars) {
+      const data = loadParentData();
+      data[dayId] = data[dayId] || { solved: '', stars: 0 };
+      data[dayId].stars = stars;
+      saveParentData(data);
+      renderParentTracking();
+    }
+
+    function resetParentTracking() {
+      localStorage.removeItem('rehberai_parent_v2');
+      renderParentTracking();
+      showToast("Veli takip kartı sıfırlandı.");
+    }
+
+    // ==========================================
+    // KURUM / PROFİL ÖZELLEŞTİRME
+    // ==========================================
+    function loadProfile() {
+      try {
+        return JSON.parse(localStorage.getItem('rehberai_profile_v2') || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function applyProfile() {
+      const p = loadProfile();
+      const brand = p.brand || 'RehberAI';
+      const counselor = p.counselor || 'RehberAI • Dijital Rehberlik Servisi';
+
+      const headerBrand = document.getElementById('headerBrandTitle');
+      if (brand === 'RehberAI') {
+        headerBrand.innerHTML = 'Rehber<span class="text-indigo-600">AI</span>';
+      } else {
+        headerBrand.textContent = brand;
+      }
+
+      document.getElementById('footerBrandText').textContent = `${brand} • Dijital Rehberlik ve Sınav Danışmanlığı Portalı`;
+
+      const cInput = document.getElementById('counselorNameInput');
+      if (cInput && !cInput.value && p.counselor) {
+        cInput.value = p.counselor;
+      }
+      document.getElementById('printCounselorTag').textContent = (cInput && cInput.value) || counselor;
+
+      const footerLinks = document.getElementById('footerLinks');
+      const parts = [
+        `<a href="https://github.com/merakediyoruzcom/rehber-ai-web" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline">GitHub: merakediyoruzcom/rehber-ai-web</a>`
+      ];
+      if (p.website && /^https?:\/\//i.test(p.website)) {
+        parts.push(`<a href="${escapeHtml(p.website)}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline">Web / Sosyal Medya</a>`);
+      }
+      if (p.contact && /^https?:\/\//i.test(p.contact)) {
+        parts.push(`<a href="${escapeHtml(p.contact)}" target="_blank" rel="noopener noreferrer" class="text-emerald-600 hover:underline">WhatsApp / İletişim</a>`);
+      }
+      parts.push(`<button onclick="openProfileModal()" class="text-slate-600 hover:text-indigo-600 hover:underline">Kurum & İletişim Bilgilerini Düzenle</button>`);
+      footerLinks.innerHTML = parts.join('<span class="text-slate-300">•</span>');
+    }
+
+    function openProfileModal() {
+      const p = loadProfile();
+      document.getElementById('profBrandName').value = p.brand || '';
+      document.getElementById('profCounselor').value = p.counselor || '';
+      document.getElementById('profWebsite').value = p.website || '';
+      document.getElementById('profContact').value = p.contact || '';
+      document.getElementById('profileModal').classList.remove('hidden');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profileModal').classList.add('hidden');
+    }
+
+    function saveProfile() {
+      const p = {
+        brand: document.getElementById('profBrandName').value.trim(),
+        counselor: document.getElementById('profCounselor').value.trim(),
+        website: document.getElementById('profWebsite').value.trim(),
+        contact: document.getElementById('profContact').value.trim()
+      };
+      try { localStorage.setItem('rehberai_profile_v2', JSON.stringify(p)); } catch {}
+      applyProfile();
+      updateBranding();
+      closeProfileModal();
+      showToast("Kurum ve danışman profili kaydedildi!");
+    }
+
+    function resetProfile() {
+      localStorage.removeItem('rehberai_profile_v2');
+      document.getElementById('counselorNameInput').value = '';
+      applyProfile();
+      updateBranding();
+      closeProfileModal();
+      showToast("Varsayılan marka ayarlarına dönüldü.");
+    }
+
+    function updateBranding() {
+      const sName = document.getElementById('studentNameInput').value.trim();
+      const tDept = document.getElementById('targetDepartmentInput').value.trim();
+      const cName = document.getElementById('counselorNameInput').value.trim();
+      const p = loadProfile();
+
+      document.getElementById('printDocSubtitle').textContent = `Öğrenci: ${sName || 'Belirtilmedi'} • Hedef: ${tDept || 'YKS 2027'}`;
+      document.getElementById('printCounselorTag').textContent = cName || p.counselor || 'RehberAI • Dijital Rehberlik Servisi';
+    }
+
+    function printCurrentSchedule() {
+      window.print();
+    }
+
+    // ==========================================
+    // AI REHBER DANIŞMAN (ROL + ANAHTAR KELİME MOTORU)
+    // ==========================================
+    const ROLE_CHIPS = {
+      ogrenci: [
+        "TYT Matematik netim 15'te kaldı, ne yapmalıyım?",
+        "Sınav kaygısı ve odaklanma sorunu yaşıyorum",
+        "Pomodoro tekniği ile günlük rutin nasıl olmalı?",
+        "LGS yeni nesil sorularda hız kazanmak istiyorum"
+      ],
+      veli: [
+        "Çocuğum telefon başından kalkmıyor, nasıl konuşmalıyım?",
+        "Deneme netleri düştüğünde veli tutumu nasıl olmalı?",
+        "Sınav senesinde ev içi ortamı nasıl düzenlemeliyiz?"
+      ],
+      ogretmen: [
+        "BEP uyarlaması ve bireysel hedef belirleme önerileri",
+        "Veli görüşmesinde yapıcı geri bildirim nasıl verilir?",
+        "Sınıf içi motivasyon ve etüt takibi stratejileri"
+      ]
+    };
+
+    function renderQuickChips() {
+      const box = document.getElementById('quickPromptChips');
+      const chips = ROLE_CHIPS[currentRole] || ROLE_CHIPS.ogrenci;
+      box.innerHTML = chips.map(q =>
+        `<button onclick="askQuickPrompt('${escapeHtml(q)}')" class="px-3 py-1.5 rounded-full bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 font-semibold transition-all shadow-sm">💬 ${escapeHtml(q)}</button>`
+      ).join('');
+    }
+
+    function askQuickPrompt(text) {
+      document.getElementById('userInput').value = text;
+      sendMessage();
+    }
+
+    function selectRole(role) {
+      currentRole = role;
+      document.querySelectorAll('.role-card').forEach(c => c.classList.remove('active'));
+      document.getElementById(`role-btn-${role}`).classList.add('active');
+
+      const tags = {
+        ogrenci: "Öğrenci Rehberlik Danışmanı",
+        veli: "Veli Danışmanlık Rehberi",
+        ogretmen: "Öğretmen Mesleki Destek"
+      };
+      const texts = {
+        ogrenci: "Merhaba! Netlerini hesapladıysan zayıf olduğun dersleri analiz edebilir, sınav kaygısı, Pomodoro veya YKS/LGS stratejileri hakkında konuşabiliriz.",
+        veli: "Sayın velimiz merhaba! Ergen iletişimi, ekran yönetimi ve sınav döneminde çocuğunuzu baskı kurmadan destekleyecek yapıcı yaklaşımlar için buradayım.",
+        ogretmen: "Kıymetli meslektaşım, sınıf etüt planlaması, BEP uyarlamaları ve etkili veli görüşmeleri konusunda birlikte çalışabiliriz."
+      };
+
+      document.getElementById('welcomeRoleTag').textContent = tags[role];
+      document.getElementById('welcomeMessageText').textContent = texts[role];
+      renderQuickChips();
+    }
+
+    function buildGuidanceReply(text, role) {
+      const q = text.toLowerCase();
+      if (q.includes('lgs') || q.includes('yeni nesil')) {
+        return "LGS yeni nesil sorularda hız ve anlama için 3 temel kural: (1) Günde en az 20–25 sayfa kitap okuma + 15 paragraf rutini, (2) Matematik ve Fen'de önce kazanım testi, hemen ardından yeni nesil 20 soru, (3) Çözemediğin soruları 'Hata Defteri'ne kesip 3 gün sonra tekrar çözmek. LGS Program Robotu sekmesinden 500 soru/hafta planını hemen yazdırabilirsin.";
+      }
+      if (q.includes('kaygı') || q.includes('stres') || q.includes('heyecan') || q.includes('odak')) {
+        return "Sınav kaygısı, sonucun kontrol edilemezliğine odaklandığında artar; sürece odaklandığında azalır. Deneme öncesi 4-7-8 nefes egzersizi (4 sn al, 7 sn tut, 8 sn ver) uygulayın, günlük hedefleri 'bugün 3 etüt' gibi somut ve ölçülebilir parçalara bölün. Uyku düzeni (en az 7 saat) hafıza pekiştirme için en kritik faktördür.";
+      }
+      if (q.includes('matematik') || q.includes('geometri') || q.includes('net')) {
+        return "Net artırmada kırılma noktası 'Genel Deneme' değil, eksik konuyu tespit edip haftada 2–3 'Branş Denemesi' çözmektir. TYT Matematikte ilk 12 konu + problemler toplam soruların yarısından fazlasını oluşturur. Her gün 15 problem + 10 geometri sorusu rutini 4 hafta içinde netlere doğrudan yansır.";
+      }
+      if (q.includes('pomodoro') || q.includes('rutin') || q.includes('program')) {
+        return "YKS için klasik 25+5 Pomodoro yerine sınav süresine uygun 45 dk çalışma + 10 dk mola (veya 50+10) blokları çok daha verimlidir. Molalarda telefona bakmak yerine su içmek ve kısa yürüyüş yapmak beynin bilgiyi uzun süreli belleğe aktarmasını hızlandırır.";
+      }
+      if (q.includes('telefon') || q.includes('ekran') || q.includes('oyun') || role === 'veli' && q.includes('konuş')) {
+        return "Yasaklamak yerine ortak sözleşme yapın: 'Çalışma etütleri boyunca telefon salonda şarjda durur, 3 etüt bittiğinde serbest ekran süresi başlar.' Bu kurala evdeki yetişkinlerin de uyması direnci %70 azaltır. Yargılayan değil, 'Ben dili' kullanan (örn: 'Zamanını verimli kullanmanı önemsiyorum') cümleler seçin.";
+      }
+      if (q.includes('bep') || q.includes('uyarlama')) {
+        return "BEP hazırlarken öğrencinin mevcut performans düzeyini (eğitsel tanılama) temel alıp SMART (ölçülebilir, ulaşılabilir, süre sınırlı) uzun ve kısa dönemli amaçlar belirleyin. Sınav uyarlamalarında ek süre, sadeleştirilmiş yönerge ve görsel destek kullanımı başarı algısını belirgin biçimde artırır.";
+      }
+      if (q.includes('veli') || role === 'veli') {
+        return "Sınav senesinde velinin en güçlü rolü 'denetmen' değil 'güvenli liman' olmaktır. Deneme sonuçlarını başka öğrencilerle kıyaslamadan yalnızca öğrencinin kendi bir önceki denemesiyle karşılaştırın. Veli Takip sekmesindeki haftalık imza kartını her Pazar akşamı 5 dakikalık sakin bir sohbetle doldurabilirsiniz.";
+      }
+      if (role === 'ogretmen') {
+        return "Sınıf içi etüt ve rehberlik takibinde öğrencilerin haftalık soru hedeflerini görselleştirmek ve her Pazartesi 5 dakikalık hedef kontrolü yapmak devamlılığı artırır. Veli görüşmelerinde 'Sandviç Tekniği' (güçlü yön → gelişim alanı → ortak eylem planı) ile iş birliği kurabilirsiniz.";
+      }
+      return "Güzel bir nokta! Hedefine istikrarlı ilerlemek için: (1) Haftalık programında mutlaka 1 dinlenme günü bırak, (2) Cumartesi günleri gerçek sınav saatinde (10:15) deneme çöz ve aynı gün yanlışlarını analiz et, (3) Zayıf olduğun 2 dersi haftanın en dinç olduğun sabah etütlerine yerleştir.";
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('userInput');
+      const val = input.value.trim();
+      if (!val) return;
+
+      const chat = document.getElementById('chatMessages');
+      chat.innerHTML += `
+        <div class="flex gap-3 justify-end items-start">
+          <div class="p-3.5 rounded-2xl bg-indigo-600 text-white text-sm max-w-[80%] shadow-sm">${escapeHtml(val)}</div>
+          <div class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center text-xs font-bold shrink-0">Siz</div>
+        </div>
+      `;
+      input.value = '';
+      chat.scrollTop = chat.scrollHeight;
+
+      const reply = buildGuidanceReply(val, currentRole);
+      setTimeout(() => {
+        chat.innerHTML += `
+          <div class="flex gap-3 items-start">
+            <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-sm font-bold shrink-0">AI</div>
+            <div class="space-y-1 max-w-[85%]">
+              <div class="text-xs font-bold text-indigo-600">${escapeHtml(document.getElementById('welcomeRoleTag').textContent)}</div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm leading-relaxed text-slate-800">${escapeHtml(reply)}</div>
+            </div>
+          </div>
+        `;
+        chat.scrollTop = chat.scrollHeight;
+      }, 280);
+    }
+
+    // ==========================================
+    // INIT
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      applyProfile();
+      calculateNetAndScores();
+      generateYKSSchedule();
+      generateLGSSchedule();
+      renderParentTracking();
+      renderQuickChips();
+    });
+  </script>
+</body>
+</html>
